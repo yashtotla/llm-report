@@ -2,7 +2,8 @@
 \usepackage[letterpaper,margin=0.70in,columnsep=0.25in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype}
-\usepackage{amsmath,booktabs,tabularx}
+\usepackage{amsmath,booktabs,tabularx,multirow}
+\usepackage{float}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
@@ -101,38 +102,37 @@ Train / test & 250 / 250 & 250 / 250\\
 
 We compare against the released GPT-4o-mini results from the critique-learning paper~\cite{hassell}. We use our own repeated and reordered calls for the paired MCR analysis. We measure test accuracy and mean answering-prompt tokens.
 
-\newpage
 \section{Results and analysis}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xrrrrrr@{}}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
 \toprule
- & \multicolumn{3}{c}{Steam} & \multicolumn{3}{c}{MCR}\\
-\cmidrule(lr){2-4}\cmidrule(l){5-7}
-Method & Acc. & Tok. & Saved & Acc. & Tok. & Saved\\
+ & \multicolumn{3}{c}{Steam} & \multicolumn{3}{c}{MCR} & \multicolumn{3}{c}{Anime} & \multicolumn{3}{c}{Movie}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(l){11-13}
+Method & Acc. & Tok. & Saved & Acc. & Tok. & Saved & Acc. & Tok. & Saved & Acc. & Tok. & Saved\\
 \midrule
-\multicolumn{7}{@{}l}{\textit{Released critique-learning results~\cite{hassell}}}\\
-No memory & 58.4 & -- & -- & 35.2 & 280 & 88\%\\
-EP-LABEL & 61.2 & -- & -- & 32.0 & 1,720 & 27\%\\
-EP-CRIT, top 5 & 71.2 & 1,050 & ref. & 34.8 & 2,371 & ref.\\
-SEM-CRIT & 60.4 & -- & -- & 32.8 & 604 & 75\%\\
-EP+SEM-CRIT & 73.6 & -- & -- & 36.8 & 2,692 & $-14$\%\\
-Stella top 1 & 65.2 & 292 & 72\% & 35.2 & 716 & 70\%\\
-Stella top 3 & 69.6 & 672 & 36\% & 35.2 & 1,541 & 35\%\\
+\multicolumn{13}{@{}l}{\textit{Released critique-learning results~\cite{hassell}}}\\
+No memory & 58.4 & 77 & 93\% & 35.2 & 280 & 88\% & 56.4 & 82 & 93\% & 51.6 & 83 & 92\%\\
+EP-LABEL & 61.2 & 505 & 52\% & 32.0 & 1,720 & 27\% & 57.6 & 539 & 51\% & 45.6 & 538 & 49\%\\
+EP-CRIT, top 5 & 71.2 & 1,050 & ref. & 34.8 & 2,371 & ref. & \textbf{62.0} & 1,111 & ref. & \textbf{58.4} & 1,060 & ref.\\
+SEM-CRIT & 60.4 & 461 & 56\% & 32.8 & 604 & 75\% & 52.8 & 449 & 60\% & 55.2 & 450 & 58\%\\
+EP+SEM-CRIT & 73.6 & 1,430 & $-36$\% & 36.8 & 2,692 & $-14$\% & 61.6 & 1,475 & $-33$\% & \textbf{58.4} & 1,425 & $-34$\%\\
+Stella top 1 & 65.2 & 292 & 72\% & 35.2 & 716 & 70\% & 59.2 & 305 & 73\% & 57.2 & 296 & 72\%\\
+Stella top 3 & 69.6 & 672 & 36\% & 35.2 & 1,541 & 35\% & 61.2 & 708 & 36\% & 56.8 & 677 & 36\%\\
 \addlinespace
-\multicolumn{7}{@{}l}{\textit{Learned selection, one critique}}\\
-Laya, full & 76.8 & 295 & 72\% & -- & -- & --\\
-Laya, top 10 & \textbf{78.4} & 293 & 72\% & -- & -- & --\\
-ModernBERT, full & 78.0 & 293 & 72\% & -- & -- & --\\
-ModernBERT, top 10 & 76.4 & 291 & 72\% & -- & -- & --\\
-D3-mini LoRA & -- & -- & -- & \textbf{67.1} & 720 & 70\%\\
+\multicolumn{13}{@{}l}{\textit{Learned selection, one critique}}\\
+Laya, full & 76.8 & 295 & 72\% & \multicolumn{9}{c}{\multirow{4}{*}{\textit{Trained and evaluated on Steam only}}}\\
+Laya, top 10 & \textbf{78.4} & 293 & 72\% & \multicolumn{9}{c}{}\\
+ModernBERT, full & 78.0 & 293 & 72\% & \multicolumn{9}{c}{}\\
+ModernBERT, top 10 & 76.4 & 291 & 72\% & \multicolumn{9}{c}{}\\
+D3-mini LoRA$^\dagger$ & 63.5 & 293 & 72\% & \textbf{67.1} & 720 & 70\% & 65.3 & 306 & 72\% & 63.8 & 299 & 72\%\\
 \bottomrule
-\end{tabularx}
-\caption{Test accuracy (\%) and mean prompt tokens with GPT-4o-mini. Savings are relative to the paper's five-entry episodic critique setup for each task. Steam ranker token counts are estimates from locally available test prompts. The paper's Steam top-five token count comes from its full-critique ablation. D3-mini averages seven responses per MCR question. Dashes indicate unavailable values.}
+\end{tabular}
+\caption{Test accuracy (\%) and mean prompt tokens with GPT-4o-mini. Savings are relative to the paper's five-entry episodic critique setup for each task. Steam ranker token counts are estimates from locally available test prompts. The paper's Steam, Anime and Movie top-five token counts come from its full-critique ablation. Token counts for No memory, EP-LABEL, SEM-CRIT and EP+SEM-CRIT on Steam, Anime and Movie are reconstructed from the released prompts with GPT-4o-mini's tokenizer; this method matches every logged count to within one token. $^\dagger$D3-mini's selections were answered by gpt-6-luna, not GPT-4o-mini, and average seven responses per question on Steam and MCR and four on Anime and Movie.}
 \label{tab:main}
-\end{table}
+\end{table*}
 
 \subsection{Accuracy with one selected critique}
 The Steam rankers reach 76.4--78.4\% test accuracy, compared with 71.2\% for five episodic critiques in the paper and 73.6\% for five critiques plus a summary (Table~\ref{tab:main}). Laya scores highest when reranking Stella's top ten, while ModernBERT scores highest over the full pool. On MCR, one D3-mini-selected entry reaches 67.1\% using 720 prompt tokens per question. The paper's five-entry setup uses 2,371 prompt tokens per question.
@@ -163,7 +163,6 @@ In our matched MCR runs, the five-entry control averages 61.8\%. The one-entry r
 \section{Limitations and conclusion}
 The Steam experiments cover ten users and change several training settings together. On MCR we evaluated multiple variants on the same test questions, so these comparisons are exploratory. The paper baselines come from its released runs. Our paired MCR comparisons use the same call protocol for both conditions. Prompt tokens exclude labeling and scoring costs.
 
-\newpage
 On Steam, game genres and two-order outcome labels give the rankers cues that can survive a title change or option swap. The best rankers reach 78.4\% on the Steam test set. On MCR, judge supervision favors entries with matching constraints, and the gain from one selected entry persists across repeated calls and option reorderings.
 
 \begin{thebibliography}{9}\small
@@ -179,15 +178,15 @@ On Steam, game genres and two-order outcome labels give the rankers cues that ca
 \bibitem{d3} vllm-sr. \href{https://huggingface.co/vllm-sr/d3-mini}{D3-mini model card}.
 \end{thebibliography}
 
-\clearpage
 \appendix
+\twocolumn[{\centering\LARGE\bfseries Appendix\par\vspace{1.4em}}]
 \small
 
 \section{Re-analysis of released results}
 \label{app:reanalysis}
 We reran the repository's offline analyzer on the released logs. Scores in Table~\ref{tab:reanalyze} average each task equally across six answering models, GPT-4o-mini, GPT-5, GPT-OSS-20B, Llama~4 Scout, Qwen3-235B, and Qwen3-VL-235B. \emph{Label} supplies five similar entries with labels and \emph{Crit} supplies five similar entries with critiques. \emph{Sem} supplies a summary of the training critiques. API errors are dropped and output-token-limit failures count as wrong. Crit+Sem beats no memory by 8.1 points across the 42 model--task cells (paired $t$ interval 6.0--10.1 points), while Crit beats Label by 4.1 points.
 
-\begin{table}[t]
+\begin{table}[H]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrrrr@{}}
@@ -211,7 +210,7 @@ Movie     & 50.5 & 56.2 & 61.9 & 57.7 & 62.3 & $+11.9$\\
 \label{app:selectors}
 The three judge endpoints were Claude Opus 5.5 Medium, GPT-6.1 Sol Medium, and Gemini 4 Argon Medium. D3-mini's LoRA adapters had rank 16, scale $\alpha=32$, and zero dropout in every attention and MLP projection (21.2M trainable parameters). Training used two epochs of AdamW at $10^{-4}$, zero weight decay, 5\% warmup followed by linear decay, and gradient clipping at 1.0. The main adapter used batches of 64 pairs. A temperature was fit on the calibration split. The listwise variants combine per-candidate cross-entropy with cross-entropy over each question's shortlist. The distance variant adds a learned weight on standardized Stella closeness. The final weight was 0.076.
 
-\begin{table}[t]
+\begin{table}[H]
 \centering\small
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lr@{}}
 \toprule
@@ -236,6 +235,57 @@ Listwise + distance, three & 64.8\\
 For each of 250 test questions we use either the original answer and three unchanged repeats or the original and three cyclic shifts. The vote maps answers to their original options before tallying and breaks ties with the earliest answer. GPT-4o-mini's single-call, repeat-vote, and cyclic-vote accuracies are 70.8\%, 67.2\%, and 70.8\% with the main D3-mini adapter, and 60.8\%, 62.4\%, and 63.2\% with the matched five-entry control. The selected entries stay fixed between calls.
 
 For the template check, we mask quoted spans and digits in each constraint and compare the three strings as a set. This preserves priority and direction. The branch also contains rewrites for 127 MCR entries. The logged test comparisons use the original memory.
+
+\section{Judge-trained selectors on four tasks}
+\label{app:fourtask}
+Table~\ref{tab:fourtask} reports every judge-trained selector on the Steam, MCR, Anime and Movie test sets. All rows use gpt-6-luna as the answering model and the released GPT-4o-mini critiques as memory, so they are comparable with one another but not with the GPT-4o-mini rows of Table~\ref{tab:main}. Each selector reranks Stella's ten nearest entries and shows its top one or three. The similarity baselines show Stella's nearest entries with the same prompt format. Every task has 250 test questions.
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Selector & Steam & MCR & Anime & Movie & Mean\\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Similarity baselines}}\\
+No memory$^*$ & 61.6 & 59.2 & 55.9 & 48.0 & 56.2\\
+Stella top 1 & 63.2 & 60.8 & 62.0 & 67.2 & 63.3\\
+Stella top 3$^\dagger$ & 64.4 & 61.2 & 67.4 & 61.7 & 63.7\\
+Stella top 5$^*$ & 68.4 & 61.8 & 65.8 & 65.7 & 65.4\\
+\addlinespace
+\multicolumn{6}{@{}l}{\textit{One judge-selected entry}}\\
+D3-mini LoRA$^*$ & 63.5 & 67.1 & 65.3 & 63.8 & 64.9\\
+\quad + listwise$^*$ & 65.7 & \textbf{67.4} & 67.0 & 64.5 & 66.1\\
+\quad + listwise + distance$^*$ & 65.4 & 66.2 & 66.0 & 64.3 & 65.5\\
+D3-mini, untrained & 58.8 & 64.0 & 62.4 & 63.2 & 62.1\\
+D3, untrained & 62.8 & 60.8 & 66.0 & 60.8 & 62.6\\
+D3-ultra, untrained & 63.6 & 61.2 & 62.8 & 64.8 & 63.1\\
+Laya, run 1 & 62.8 & 66.0 & 66.4 & 66.4 & 65.4\\
+Laya, run 2 & 64.4 & 66.4 & 60.4 & 64.8 & 64.0\\
+\addlinespace
+\multicolumn{6}{@{}l}{\textit{Three judge-selected entries}}\\
+D3-mini LoRA$^\dagger$ & 67.0 & 65.4 & \textbf{70.3} & 67.6 & \textbf{67.6}\\
+\quad + listwise$^\dagger$ & 68.1 & 63.1 & 66.0 & 67.4 & 66.2\\
+\quad + listwise + distance & \textbf{70.4} & 64.8 & 67.2 & 67.2 & 67.4\\
+D3-mini, untrained & 63.6 & 60.0 & 65.6 & 65.2 & 63.6\\
+D3, untrained & 67.2 & 62.8 & 68.0 & 66.0 & 66.0\\
+D3-ultra, untrained & 67.6 & 66.4 & 66.4 & 69.2 & 67.4\\
+Laya, run 1 & 66.4 & 65.2 & 65.2 & \textbf{71.6} & 67.1\\
+Laya, run 2 & 63.2 & 65.2 & 64.0 & 64.0 & 64.1\\
+\bottomrule
+\end{tabular*}
+\caption{Test accuracy (\%) with gpt-6-luna as the answering model. Laya rows are Laya models fine-tuned on the judge consensus. $^*$Mean over seven responses per question on Steam and MCR (original, three repeats, three reorderings) and four on Anime and Movie (original, three repeats). $^\dagger$Mean over four responses on every task. Other rows are single responses. Bold marks the best value in each column.}
+\label{tab:fourtask}
+\end{table}
+
+\paragraph{Comparison with five similar entries.}
+One judge-selected entry beats five similar entries only on MCR. All three D3-mini LoRA adapters are ahead there (paired sign tests, unadjusted $p=0.008$, $0.010$ and $0.016$). On Steam, Anime and Movie, no one-entry selector is significantly better than five similar entries, and untrained D3-mini is significantly worse on Steam (37 questions better, 61 worse, $p=0.020$). Averaged over the four tasks, the best one-entry selector, the listwise adapter at 66.1\%, is within one point of five similar entries at 65.4\%. Three selected entries raise the mean further for most selectors, mainly through Steam, Anime and Movie, while MCR accuracy falls.
+
+\paragraph{Prompt length.}
+One selected entry uses 289--309 prompt tokens on Steam, Anime and Movie and 702--722 on MCR, about 28\% and 30\% of the five-entry prompt. Three selected entries use 669--712 and 1,524--1,549 tokens.
+
+\paragraph{Prompt-token reconstruction.}
+Where the released logs do not record usage, Table~\ref{tab:main} reports reconstructed prompt-token counts. We rebuild each prompt with the paper's templates, the released training responses, critiques and summaries, and the five Stella-nearest entries, then count tokens with GPT-4o-mini's \texttt{o200k\_base} encoding. On the 13 task--condition cells where the logs do record usage, the reconstruction matches the logged mean to within one token after a constant two-token offset for message formatting.
 
 
 \section{Outcome-trained selectors and diagnostics}
